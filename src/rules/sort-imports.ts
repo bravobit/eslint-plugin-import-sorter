@@ -26,16 +26,16 @@ const sortImports: Rule.RuleModule = {
     const comparator = createComparator(options.descending);
 
     return {
-      // One Program visitor, no Program:exit (§8.1). Reports always land on an
-      // ImportDeclaration, never on Program itself (§3): in ESLint 10 the
+      // One Program visitor, no Program:exit. Reports always land on an
+      // ImportDeclaration, never on Program itself: in ESLint 10 the
       // Program range covers the whole source, which would defeat
       // `eslint-disable` directives.
       Program(program) {
         const body = program.body;
         if (body.length === 0) return;
 
-        // One forward scan over the body (§8.2). ImportDeclaration can occur
-        // nowhere else in a module, so only Program.body is inspected (§5.2).
+        // One forward scan over the body. ImportDeclaration can occur
+        // nowhere else in a module, so only Program.body is inspected.
         const importNodes: ImportDeclaration[] = [];
         const statementBarrier: boolean[] = [];
         let sawStatement = false;
@@ -79,7 +79,7 @@ const sortImports: Rule.RuleModule = {
           context.report({
             node: (block[mismatch] as Chunk).node,
             messageId: options.descending ? 'unsorted' : 'unsortedAsc',
-            // One replacement per block (§5.4); per-import fixes would overlap
+            // One replacement per block; per-import fixes would overlap
             // and trigger "Circular fixes detected".
             fix: (fixer) => fixer.replaceTextRange([blockStart, blockEnd], fixedText),
           });

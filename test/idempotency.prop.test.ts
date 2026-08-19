@@ -88,7 +88,7 @@ function parse(code: string) {
   };
 }
 
-/** Import statement texts, order-independent — the multiset invariant (§9.4). */
+/** Import statement texts, order-independent — the multiset invariant. */
 function importTexts(code: string): string[] {
   return parse(code)
     .body.filter((node) => node.type === 'ImportDeclaration')
@@ -120,7 +120,7 @@ const moduleArb = fc.tuple(
   fc.constantFrom('\n', '\r\n'),
 );
 
-describe('property invariants (§9.4)', () => {
+describe('property invariants', () => {
   it('sort-imports: idempotent, preserving, converging, parseable', () => {
     fc.assert(
       fc.property(moduleArb, ([statements, eol]) => {
@@ -144,7 +144,7 @@ describe('property invariants (§9.4)', () => {
     );
   });
 
-  it('sort-imports + sort-named-imports converge together (§7)', () => {
+  it('sort-imports + sort-named-imports converge together', () => {
     fc.assert(
       fc.property(moduleArb, ([statements, eol]) => {
         const source = render(statements, eol);

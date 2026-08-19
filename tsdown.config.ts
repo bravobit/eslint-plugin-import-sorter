@@ -9,8 +9,8 @@ export default defineConfig({
   define: {
     __VERSION__: JSON.stringify(pkg.version),
   },
-  // §4 demands that `require('@bravobit/eslint-plugin-import-sorter')` returns
-  // the plugin directly (Angular CLI generates CommonJS eslint configs). The
+  // `require('@bravobit/eslint-plugin-import-sorter')` must return the plugin
+  // directly (Angular CLI generates CommonJS eslint configs). The
   // bundle only assigns `exports.default`, so re-point module.exports at the
   // plugin and keep the named/default properties for interop consumers.
   outputOptions(options, format, context) {

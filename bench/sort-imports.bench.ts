@@ -43,7 +43,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return result;
 }
 
-/** Pre-parse so the benchmark measures rule time, not espree time (§8). */
+/** Pre-parse so the benchmark measures rule time, not espree time. */
 function toSourceCode(lines: string[]): SourceCode {
   const text = `${lines.join('\n')}\n`;
   const ast = espree.parse(text, {
@@ -60,7 +60,7 @@ function toSourceCode(lines: string[]): SourceCode {
 const byLengthDesc = (a: string, b: string) => b.length - a.length;
 
 /**
- * The §8 targets concern rule time only. `Linter.verify` re-runs scope
+ * The performance targets concern rule time only. `Linter.verify` re-runs scope
  * analysis and traversal on every call, which drowns out the rule itself, so
  * this invokes the rule's Program visitor directly — including building the
  * fix text — through a minimal context.

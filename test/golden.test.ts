@@ -4,9 +4,9 @@ import * as tsParser from '@typescript-eslint/parser';
 import { describe, expect, it } from 'vitest';
 import plugin from '../src/index.js';
 
-// The acceptance test from HANDOFF §9.3. It may never be skipped.
-describe('golden: angular component fixture (§9.3)', () => {
-  it('produces the §1 reference order byte-for-byte', () => {
+// The acceptance test for this plugin. It may never be skipped.
+describe('golden: angular component fixture', () => {
+  it('produces the reference order from the README byte-for-byte', () => {
     const input = readFileSync(
       new URL('./fixtures/angular-component.input.ts', import.meta.url),
       'utf8',

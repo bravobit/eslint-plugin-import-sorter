@@ -30,13 +30,13 @@ const sortNamedImports: Rule.RuleModule = {
     return {
       ImportDeclaration(node) {
         // Only ImportSpecifier nodes sort; default and namespace specifiers
-        // always come first and are left untouched (§7).
+        // always come first and are left untouched.
         const named = node.specifiers.filter(
           (specifier): specifier is ImportSpecifier => specifier.type === 'ImportSpecifier',
         );
         if (named.length < 2) return;
 
-        // Bail-out (§7): a comment between the braces would end up attached to
+        // Bail-out: a comment between the braces would end up attached to
         // the wrong specifier after sorting, so this import is left alone.
         const comments = sourceCode.ast.comments as Comment[];
         if (comments.length > 0) {
@@ -65,7 +65,7 @@ const sortNamedImports: Rule.RuleModule = {
         }
 
         // Key: text length of the specifier, longest first, then original
-        // index (§7). Inline `type` modifiers are part of the specifier range
+        // index. Inline `type` modifiers are part of the specifier range
         // and simply count along.
         const items: SpecifierItem[] = named.map((specifier, index) => {
           const range = specifier.range as [number, number];
@@ -99,7 +99,7 @@ const sortNamedImports: Rule.RuleModule = {
           messageId: descending ? 'unsorted' : 'unsortedAsc',
           // Slot replacement: each specifier range gets the text of the
           // specifier that belongs in that slot. Separators, indentation and
-          // the multiline form stay exactly as they were (§7).
+          // the multiline form stay exactly as they were.
           fix: (fixer) =>
             items.flatMap((item, i) => {
               const replacement = sorted[i] as SpecifierItem;

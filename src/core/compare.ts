@@ -10,9 +10,9 @@ export interface Sortable {
 export type Comparator = (a: Sortable, b: Sortable) => number;
 
 /**
- * The sort key (§5.4): line length first, then the position of the `from`
+ * The sort key: line length first, then the position of the `from`
  * keyword (further right wins in descending order), then the original order.
- * `fromPosition` is only read on a length tie, keeping it lazy (§5.3).
+ * `fromPosition` is only read on a length tie, keeping it lazy.
  */
 export function createComparator(descending: boolean): Comparator {
   return (a, b) => {

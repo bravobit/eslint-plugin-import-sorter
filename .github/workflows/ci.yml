@@ -26,7 +26,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The lockfile pins ESLint 10; overlay ESLint 9 for that matrix leg (§9.5).
+      # The lockfile pins ESLint 10; overlay ESLint 9 for that matrix leg.
       - if: matrix.eslint == 9
         run: pnpm add -D eslint@^9.15.0
 

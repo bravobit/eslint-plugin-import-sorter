@@ -3,7 +3,7 @@
   "extends": ["config:recommended"],
   "packageRules": [
     {
-      "description": "TODO: drop this once typescript-eslint supports TypeScript 7 (peer is >=4.8.4 <6.1.0). See HANDOFF §3.",
+      "description": "TODO: drop this once typescript-eslint supports TypeScript 7 (peer is >=4.8.4 <6.1.0).",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7.0.0"
     }

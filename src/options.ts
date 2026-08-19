@@ -29,8 +29,8 @@ export const sortNamedImportsSchema: Schema = [
 ];
 
 /**
- * Comments that never attach to an import and always break a block (§5.5).
- * Compiled once at module level (§8.7). ESLint directives must appear at the
+ * Comments that never attach to an import and always break a block.
+ * Compiled once at module level. ESLint directives must appear at the
  * start of the comment; tool pragmas may appear anywhere in it.
  */
 const BUILTIN_PINNED_PATTERN =
@@ -59,7 +59,7 @@ export interface ResolvedSortImportsOptions {
 
 /**
  * Defaults are resolved by hand instead of via `meta.defaultOptions`, so the
- * peer range can stay at ESLint 9.15+ (§6.2).
+ * peer range can stay at ESLint 9.15+.
  */
 export function resolveSortImportsOptions(
   options: readonly unknown[],

@@ -5,7 +5,7 @@ import { findFromPosition, toSingleLine } from './measure.js';
 
 /**
  * A chunk is one `ImportDeclaration` plus the comments that visually belong to
- * it (§5.1). A chunk always moves as a whole.
+ * it. A chunk always moves as a whole.
  */
 export interface Chunk extends Sortable {
   readonly node: ImportDeclaration;
@@ -18,7 +18,7 @@ export interface Chunk extends Sortable {
   /** Last line of the chunk (trailing comment included). */
   endLine: number;
   readonly isSideEffect: boolean;
-  /** The block must break between the previous chunk and this one (§5.2). */
+  /** The block must break between the previous chunk and this one. */
   barrierBefore: boolean;
   /** The chunk may not move at all and forms a block of its own. */
   frozen: boolean;
@@ -42,7 +42,7 @@ function createChunk(node: ImportDeclaration, index: number, text: string): Chun
   let singleLine: string | null = null;
   let length: number;
   if (loc.start.line === loc.end.line) {
-    // Fast path (§5.3): a single-line import is measured straight from its
+    // Fast path: a single-line import is measured straight from its
     // range, without any string allocation.
     length = range[1] - range[0];
   } else {
@@ -61,7 +61,7 @@ function createChunk(node: ImportDeclaration, index: number, text: string): Chun
     endLine: loc.end.line,
     barrierBefore: false,
     frozen: false,
-    // Lazy and memoized: only computed when two lengths tie (§5.3).
+    // Lazy and memoized: only computed when two lengths tie.
     get fromPosition(): number {
       if (fromPosition === undefined) {
         singleLine ??= text.slice(range[0], range[1]);
@@ -72,7 +72,7 @@ function createChunk(node: ImportDeclaration, index: number, text: string): Chun
   };
 }
 
-/** True when only whitespace precedes `position` — the comment is a file header (§5.5). */
+/** True when only whitespace precedes `position` — the comment is a file header. */
 function isFileTop(text: string, position: number): boolean {
   for (let i = position - 1; i >= 0; i--) {
     const code = text.charCodeAt(i);
@@ -89,8 +89,8 @@ function isCommentToken(token: TokenLike | null): token is TokenLike {
 
 /**
  * Walk backwards from the import and pull in comments that sit directly above
- * it on their own line (§5.1), stopping at blank lines, trailing code, pinned
- * comments (§5.5) and file headers.
+ * it on their own line, stopping at blank lines, trailing code, pinned
+ * comments and file headers.
  */
 function attachLeadingComments(
   sourceCode: SourceCode,
@@ -111,10 +111,10 @@ function attachLeadingComments(
       includeComments: true,
     }) as TokenLike | null;
     if (before !== null && before.loc.end.line === token.loc.start.line) return;
-    // Pinned comments never attach (§5.5):
+    // Pinned comments never attach:
     if (pinnedCommentPattern.test(token.value)) return;
     // Comments at the very top of the file (license headers, @ts-nocheck,
-    // shebang leftovers) never attach either (§5.5):
+    // shebang leftovers) never attach either:
     if (isFileTop(text, token.range[0])) return;
     chunk.start = token.range[0];
     chunk.startLine = token.loc.start.line;
@@ -122,7 +122,7 @@ function attachLeadingComments(
   }
 }
 
-/** At most one comment that starts on the line where the import ends (§5.1). */
+/** At most one comment that starts on the line where the import ends. */
 function findTrailingComment(sourceCode: SourceCode, chunk: Chunk): TokenLike | null {
   const token = sourceCode.getTokenAfter(chunk.node as never, {
     includeComments: true,
@@ -146,7 +146,7 @@ export function buildChunks(
   const chunks = importNodes.map((node, index) => createChunk(node, index, text));
   const comments = sourceCode.ast.comments as Comment[];
   if (comments.length === 0) {
-    // Fast path (§8.4): no comments, no attachment work at all.
+    // Fast path: no comments, no attachment work at all.
     return chunks;
   }
   for (const chunk of chunks) {
@@ -169,7 +169,7 @@ export function buildChunks(
 
 /**
  * Any comment that belongs to no chunk breaks the block between its two
- * neighbouring chunks (§5.2, §5.5). Chunks and comments are both ordered by
+ * neighbouring chunks. Chunks and comments are both ordered by
  * position, so one merge scan suffices.
  */
 function markCommentBarriers(chunks: Chunk[], comments: Comment[]): void {
@@ -191,7 +191,7 @@ function markCommentBarriers(chunks: Chunk[], comments: Comment[]): void {
 }
 
 /**
- * Split chunks into blocks (§5.2). Sorting never crosses a block boundary.
+ * Split chunks into blocks. Sorting never crosses a block boundary.
  * `chunks` is never empty: the rule bails out earlier on fewer than two imports.
  */
 export function groupIntoBlocks(chunks: Chunk[], groupByBlankLine: boolean): Chunk[][] {
@@ -217,7 +217,7 @@ export function groupIntoBlocks(chunks: Chunk[], groupByBlankLine: boolean): Chu
 }
 
 /**
- * O(n) pre-check (§8.6): in a healthy codebase almost every block is already
+ * O(n) pre-check: in a healthy codebase almost every block is already
  * sorted, so the sort and the fix-text concatenation are skipped entirely.
  */
 export function isBlockSorted(
@@ -236,7 +236,7 @@ export function isBlockSorted(
 
 /**
  * Sort a block. With `pinSideEffectImports` on, side-effect imports keep their
- * slot and the rest sorts around them (§6.2).
+ * slot and the rest sorts around them.
  */
 export function sortBlock(
   block: Chunk[],

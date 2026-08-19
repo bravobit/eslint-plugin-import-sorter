@@ -19,7 +19,7 @@ const plugin = {
   configs: {} as PluginConfigs,
 };
 
-// `recommended` is deliberately `warn`: this is cosmetics, not correctness (§10).
+// `recommended` is deliberately `warn`: this is cosmetics, not correctness.
 plugin.configs.recommended = [
   {
     name: 'import-sorter/recommended',

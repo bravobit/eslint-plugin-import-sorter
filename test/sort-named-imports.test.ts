@@ -35,7 +35,7 @@ describe.each(parsers)('sort-named-imports ($parserName)', ({ parserName, langua
       "import 'side-effect';",
       // equal lengths keep their original order
       "import { aa, bb } from 'x';",
-      // bail-out: a comment between the braces leaves the import alone (§7)
+      // bail-out: a comment between the braces leaves the import alone
       "import { b, /* keep */ aaa } from 'x';",
       "import { b, aaa /* keep */ } from 'x';",
       // ascending order
@@ -72,7 +72,7 @@ describe.each(parsers)('sort-named-imports ($parserName)', ({ parserName, langua
         output: ['// heading', "import { aaa, b } from 'x';"].join('\n'),
         errors: [{ messageId: 'unsorted' }],
       },
-      // default + named: only the named part sorts (§7)
+      // default + named: only the named part sorts
       {
         code: "import def, { a, bbb } from 'x';",
         output: "import def, { bbb, a } from 'x';",
