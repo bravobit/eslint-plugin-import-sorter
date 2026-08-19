@@ -31,12 +31,14 @@ describe('integration & packaging (§9.5)', () => {
     expect(esmPlugin.meta.version).toBe('0.0.0');
   });
 
-  it('loads via require() with both rules present', () => {
-    const loaded = require('../dist/index.cjs') as Plugin | { default: Plugin };
-    const cjsPlugin = 'default' in loaded ? loaded.default : loaded;
+  it('loads via require() with both rules present, no .default needed', () => {
+    const cjsPlugin = require('../dist/index.cjs') as Plugin & { default: Plugin };
+    // Angular CLI generates CommonJS configs: `require(...)` must be the
+    // plugin itself (§4), with `.default` kept for interop consumers.
     expect(cjsPlugin.rules['sort-imports']).toBeDefined();
     expect(cjsPlugin.rules['sort-named-imports']).toBeDefined();
     expect(cjsPlugin.configs.recommended).toHaveLength(1);
+    expect(cjsPlugin.default).toBe(cjsPlugin);
   });
 
   it('fixes through a real ESLint instance with configs.recommended', async () => {
