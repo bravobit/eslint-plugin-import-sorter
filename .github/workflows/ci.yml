@@ -17,7 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm 11 itself needs Node >=22.13; the standalone binary bundles its
+      # own Node so the matrix can still run tests on Node 20.
       - uses: pnpm/action-setup@v4
+        with:
+          standalone: true
 
       - uses: actions/setup-node@v4
         with:
