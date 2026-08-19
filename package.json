@@ -1,6 +1,6 @@
 {
   "name": "@bravobit/eslint-plugin-import-sorter",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "ESLint plugin that sorts top-level imports by line length, longest first.",
   "type": "module",
   "license": "MIT",

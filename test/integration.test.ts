@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { ESLint, Linter } from 'eslint';
 import { beforeAll, describe, expect, it } from 'vitest';
+import pkg from '../package.json' with { type: 'json' };
 import type sourcePlugin from '../src/index.js';
 
 type Plugin = typeof sourcePlugin;
@@ -28,7 +29,7 @@ describe('integration & packaging', () => {
     expect(esmPlugin.rules['sort-imports']).toBeDefined();
     expect(esmPlugin.rules['sort-named-imports']).toBeDefined();
     expect(esmPlugin.meta.name).toBe('@bravobit/eslint-plugin-import-sorter');
-    expect(esmPlugin.meta.version).toBe('0.0.0');
+    expect(esmPlugin.meta.version).toBe(pkg.version);
   });
 
   it('loads via require() with both rules present, no .default needed', () => {
