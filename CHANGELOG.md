@@ -1,4 +1,26 @@
-# @bravobit/eslint-plugin-import-sorter
+# @bravobit/eslint-plugin-waterfall
+
+## 2.0.0
+
+### Major Changes
+
+- Renamed from `@bravobit/eslint-plugin-import-sorter` to
+  `@bravobit/eslint-plugin-waterfall` (plugin key `waterfall`).
+- Removed `sort-named-imports` — for alphabetical specifiers use ESLint core's
+  `sort-imports` with `ignoreDeclarationSort: true`.
+- Removed the `sort-imports` options `order`, `groupByBlankLine`,
+  `moveComments` and `minimumImports`; behaviour is fixed to longest-first,
+  blank-line groups, comments moving along and a minimum of two imports.
+  `pinSideEffectImports` and `pinnedCommentPattern` remain.
+- Removed `configs.all`; `configs.recommended` now covers js/ts and css/scss.
+
+### Minor Changes
+
+- New `waterfall/css` language: a dependency-free, tolerant CSS/SCSS scanner.
+- New `waterfall/sort-declarations` rule: sorts declarations inside blocks by
+  line length, longest first — with comment attachment, blank-line groups,
+  barriers for at-rules/SCSS variables/unknown syntax, and a
+  duplicate-property bail-out for cascade fallbacks.
 
 ## 1.0.0
 

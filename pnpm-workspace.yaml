@@ -1,5 +1,0 @@
-minimumReleaseAgeExclude:
-  - '@changesets/cli@3.0.1'
-  - '@changesets/write@1.0.1'
-  - '@publint/pack@0.1.7'
-  - publint@0.3.24

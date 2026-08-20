@@ -46,7 +46,6 @@ statements into independently sorted groups.
 ## Install
 
 ```bash
-pnpm add -D @bravobit/eslint-plugin-waterfall
 npm install -D @bravobit/eslint-plugin-waterfall
 ```
 
