@@ -1,44 +1,43 @@
 import type { Linter } from 'eslint';
+import { cssLanguage } from './css-language.js';
+import sortDeclarations from './rules/sort-declarations.js';
 import sortImports from './rules/sort-imports.js';
-import sortNamedImports from './rules/sort-named-imports.js';
 
 interface PluginConfigs extends Record<string, Linter.Config[]> {
   recommended: Linter.Config[];
-  all: Linter.Config[];
 }
 
 const plugin = {
   meta: {
-    name: '@bravobit/eslint-plugin-import-sorter',
+    name: '@bravobit/eslint-plugin-waterfall',
     version: __VERSION__,
   },
   rules: {
     'sort-imports': sortImports,
-    'sort-named-imports': sortNamedImports,
+    'sort-declarations': sortDeclarations,
+  },
+  languages: {
+    css: cssLanguage,
   },
   configs: {} as PluginConfigs,
 };
 
-// `recommended` is deliberately `warn`: this is cosmetics, not correctness.
+// `warn` on purpose: this is cosmetics, not correctness.
 plugin.configs.recommended = [
   {
-    name: 'import-sorter/recommended',
-    plugins: { 'import-sorter': plugin },
-    rules: { 'import-sorter/sort-imports': 'warn' },
+    name: 'waterfall/recommended-imports',
+    files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
+    plugins: { waterfall: plugin },
+    rules: { 'waterfall/sort-imports': 'warn' },
   },
-];
-
-plugin.configs.all = [
   {
-    name: 'import-sorter/all',
-    plugins: { 'import-sorter': plugin },
-    rules: {
-      'import-sorter/sort-imports': 'error',
-      'import-sorter/sort-named-imports': 'error',
-    },
+    name: 'waterfall/recommended-css',
+    files: ['**/*.{css,scss}'],
+    plugins: { waterfall: plugin },
+    language: 'waterfall/css',
+    rules: { 'waterfall/sort-declarations': 'warn' },
   },
 ];
 
 export default plugin;
-export { plugin, sortImports, sortNamedImports };
-export type { SortImportsOptions, SortNamedImportsOptions } from './types.js';
+export type { SortDeclarationsOptions, SortImportsOptions } from './types.js';

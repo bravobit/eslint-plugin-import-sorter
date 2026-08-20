@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createComparator, type Sortable } from '../src/core/compare.js';
+import { compare, type Sortable } from '../src/core/compare.js';
 import { findFromPosition, toSingleLine } from '../src/core/measure.js';
 import { detectLineEnding } from '../src/core/newline.js';
 
@@ -51,38 +51,24 @@ describe('findFromPosition', () => {
   });
 });
 
-describe('createComparator', () => {
+describe('compare', () => {
   const item = (length: number, fromPosition: number, index: number): Sortable => ({
     length,
     fromPosition,
     index,
   });
 
-  it('sorts longest first when descending', () => {
-    const compare = createComparator(true);
+  it('sorts longest first', () => {
     expect(compare(item(10, 0, 0), item(20, 0, 1))).toBeGreaterThan(0);
     expect(compare(item(20, 0, 0), item(10, 0, 1))).toBeLessThan(0);
   });
 
-  it('sorts shortest first when ascending', () => {
-    const compare = createComparator(false);
-    expect(compare(item(10, 0, 0), item(20, 0, 1))).toBeLessThan(0);
-    expect(compare(item(20, 0, 0), item(10, 0, 1))).toBeGreaterThan(0);
-  });
-
-  it('breaks length ties on the from position, furthest right first when descending', () => {
-    const compare = createComparator(true);
+  it('breaks length ties on the from position, furthest right first', () => {
     expect(compare(item(10, 17, 0), item(10, 14, 1))).toBeLessThan(0);
     expect(compare(item(10, 14, 0), item(10, 17, 1))).toBeGreaterThan(0);
   });
 
-  it('flips the from tiebreaker when ascending', () => {
-    const compare = createComparator(false);
-    expect(compare(item(10, 14, 0), item(10, 17, 1))).toBeLessThan(0);
-  });
-
   it('keeps the original order on a full tie (stable)', () => {
-    const compare = createComparator(true);
     expect(compare(item(10, 14, 0), item(10, 14, 1))).toBeLessThan(0);
     expect(compare(item(10, 14, 1), item(10, 14, 0))).toBeGreaterThan(0);
   });

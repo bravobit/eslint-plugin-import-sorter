@@ -7,7 +7,6 @@ import rule from '../src/rules/sort-imports.js';
 // Reference lines with known lengths, used throughout the cases:
 const A22 = "import { a } from 'x';"; // length 22, from at 12
 const C22 = "import { c } from 'z';"; // length 22, from at 12
-const E22 = "import { e } from 'v';"; // length 22, from at 12
 const B28 = "import { bbbb } from 'yyyy';"; // length 28, from at 15
 const D28 = "import { dddd } from 'wwww';"; // length 28, from at 15
 // Equal length (27), different from positions:
@@ -58,31 +57,8 @@ describe.each(parsers)('sort-imports ($parserName)', ({ parserName, languageOpti
       [B28, A22, '', D28, C22].join('\n'),
       // pinned side-effect import between sorted imports
       [B28, "import 'polyfill';", A22].join('\n'),
-      // a loose comment breaks the block even when blank lines do not
-      {
-        code: [A22, '', '// loose note', '', B28].join('\n'),
-        options: [{ groupByBlankLine: false }],
-      },
-      // moveComments false — a comment between imports breaks the block
-      {
-        code: [A22, '// note', B28].join('\n'),
-        options: [{ moveComments: false }],
-      },
-      // moveComments false — a trailing comment pins its import in place
-      {
-        code: [`${A22} // stay`, B28].join('\n'),
-        options: [{ moveComments: false }],
-      },
-      // ascending order
-      {
-        code: [A22, B28].join('\n'),
-        options: [{ order: 'asc' }],
-      },
-      // fewer imports than minimumImports stays silent
-      {
-        code: [A22, C22, E22, B28].join('\n'),
-        options: [{ minimumImports: 5 }],
-      },
+      // a second same-line comment belongs to no chunk and breaks the block
+      [`${A22} /* one */ /* two */`, B28].join('\n'),
       // custom pinnedCommentPattern pins the comment and breaks the block
       {
         code: [A22, '// KEEP-HERE', B28].join('\n'),
@@ -122,13 +98,6 @@ describe.each(parsers)('sort-imports ($parserName)', ({ parserName, languageOpti
         code: [A22, B28, '', C22, D28].join('\n'),
         output: [B28, A22, '', D28, C22].join('\n'),
         errors: [{ messageId: 'unsorted' }, { messageId: 'unsorted' }],
-      },
-      // groupByBlankLine false merges everything and drops the blank line
-      {
-        code: [A22, B28, '', C22, D28].join('\n'),
-        output: [B28, D28, A22, C22].join('\n'),
-        options: [{ groupByBlankLine: false }],
-        errors: [{ messageId: 'unsorted' }],
       },
       // side-effect import keeps its slot, the rest sorts around it
       {
@@ -192,27 +161,6 @@ describe.each(parsers)('sort-imports ($parserName)', ({ parserName, languageOpti
         output: [B28, A22, '// done'].join('\n'),
         errors: [{ messageId: 'unsorted' }],
       },
-      // without the loose comment, groupByBlankLine false does sort across
-      {
-        code: [A22, '', B28].join('\n'),
-        output: [B28, A22].join('\n'),
-        options: [{ groupByBlankLine: false }],
-        errors: [{ messageId: 'unsorted' }],
-      },
-      // moveComments false — comment stays at its absolute position
-      {
-        code: ['// note', A22, B28].join('\n'),
-        output: ['// note', B28, A22].join('\n'),
-        options: [{ moveComments: false }],
-        errors: [{ messageId: 'unsorted' }],
-      },
-      // moveComments false — frozen import splits the surrounding blocks
-      {
-        code: [A22, "import { cc } from 'zzzzz';", `${TIE_ONE} // stay`, E22, D28].join('\n'),
-        output: ["import { cc } from 'zzzzz';", A22, `${TIE_ONE} // stay`, D28, E22].join('\n'),
-        options: [{ moveComments: false }],
-        errors: [{ messageId: 'unsorted' }, { messageId: 'unsorted' }],
-      },
       // multiline import is measured as one line, form preserved
       {
         code: ["import {\n  a,\n  bbbb\n} from 'x';", "import { c } from 'zzzzzzzzzzzzzzzzzzzz';"].join('\n'),
@@ -247,26 +195,6 @@ describe.each(parsers)('sort-imports ($parserName)', ({ parserName, languageOpti
       {
         code: `${A22}\r\n${B28}\r\n`,
         output: `${B28}\r\n${A22}\r\n`,
-        errors: [{ messageId: 'unsorted' }],
-      },
-      // ascending order, including the flipped from tiebreaker
-      {
-        code: [B28, A22].join('\n'),
-        output: [A22, B28].join('\n'),
-        options: [{ order: 'asc' }],
-        errors: [{ messageId: 'unsortedAsc' }],
-      },
-      {
-        code: [FROM_RIGHT, FROM_LEFT].join('\n'),
-        output: [FROM_LEFT, FROM_RIGHT].join('\n'),
-        options: [{ order: 'asc' }],
-        errors: [{ messageId: 'unsortedAsc' }],
-      },
-      // at minimumImports the rule speaks up again
-      {
-        code: [A22, C22, E22, TIE_ONE, B28].join('\n'),
-        output: [B28, TIE_ONE, A22, C22, E22].join('\n'),
-        options: [{ minimumImports: 5 }],
         errors: [{ messageId: 'unsorted' }],
       },
       // non-ASCII module path counts in UTF-16 code units (27 < 28)

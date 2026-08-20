@@ -1,12 +1,12 @@
 {
-  "name": "@bravobit/eslint-plugin-import-sorter",
+  "name": "@bravobit/eslint-plugin-waterfall",
   "version": "1.0.0",
-  "description": "ESLint plugin that sorts top-level imports by line length, longest first.",
+  "description": "ESLint plugin that sorts imports and CSS/SCSS declarations by line length, longest first — the waterfall.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bravobit/eslint-plugin-import-sorter.git"
+    "url": "git+https://github.com/bravobit/eslint-plugin-waterfall.git"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
@@ -26,7 +26,7 @@
     "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.cts",
   "files": [
     "dist",
     "README.md",
@@ -34,7 +34,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown && node scripts/fix-cjs-types.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -51,6 +51,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/cli": "^3.0.1",
+    "@eslint/core": "^1.2.1",
     "@types/estree": "^1.0.6",
     "@types/node": "^24.0.0",
     "@typescript-eslint/parser": "^8.67.0",
@@ -76,7 +77,10 @@
     "eslintplugin",
     "eslint-plugin",
     "imports",
+    "css",
+    "scss",
     "sort",
-    "line-length"
+    "line-length",
+    "waterfall"
   ]
 }

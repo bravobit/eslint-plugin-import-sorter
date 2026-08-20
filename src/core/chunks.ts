@@ -1,6 +1,7 @@
 import type { SourceCode } from 'eslint';
 import type { Comment, ImportDeclaration, SourceLocation } from 'estree';
-import type { Comparator, Sortable } from './compare.js';
+import type { Sortable } from './compare.js';
+import { compare } from './compare.js';
 import { findFromPosition, toSingleLine } from './measure.js';
 
 /**
@@ -20,13 +21,6 @@ export interface Chunk extends Sortable {
   readonly isSideEffect: boolean;
   /** The block must break between the previous chunk and this one. */
   barrierBefore: boolean;
-  /** The chunk may not move at all and forms a block of its own. */
-  frozen: boolean;
-}
-
-export interface ChunkOptions {
-  moveComments: boolean;
-  pinnedCommentPattern: RegExp;
 }
 
 interface TokenLike {
@@ -60,7 +54,6 @@ function createChunk(node: ImportDeclaration, index: number, text: string): Chun
     startLine: loc.start.line,
     endLine: loc.end.line,
     barrierBefore: false,
-    frozen: false,
     // Lazy and memoized: only computed when two lengths tie.
     get fromPosition(): number {
       if (fromPosition === undefined) {
@@ -134,13 +127,13 @@ function findTrailingComment(sourceCode: SourceCode, chunk: Chunk): TokenLike | 
 }
 
 /**
- * Build chunks for all import nodes: measure them and, when `moveComments` is
- * on, attach their comments. Unattached comments become block barriers.
+ * Build chunks for all import nodes: measure them and attach their comments.
+ * Unattached comments become block barriers.
  */
 export function buildChunks(
   sourceCode: SourceCode,
   importNodes: ImportDeclaration[],
-  options: ChunkOptions,
+  pinnedCommentPattern: RegExp,
 ): Chunk[] {
   const text = sourceCode.text;
   const chunks = importNodes.map((node, index) => createChunk(node, index, text));
@@ -150,17 +143,11 @@ export function buildChunks(
     return chunks;
   }
   for (const chunk of chunks) {
-    if (options.moveComments) {
-      attachLeadingComments(sourceCode, chunk, options.pinnedCommentPattern, text);
-      const trailing = findTrailingComment(sourceCode, chunk);
-      if (trailing !== null) {
-        chunk.end = trailing.range[1];
-        chunk.endLine = trailing.loc.end.line;
-      }
-    } else if (findTrailingComment(sourceCode, chunk) !== null) {
-      // moveComments: false — the import cannot move away from a comment that
-      // shares its line, so the import is pinned in place.
-      chunk.frozen = true;
+    attachLeadingComments(sourceCode, chunk, pinnedCommentPattern, text);
+    const trailing = findTrailingComment(sourceCode, chunk);
+    if (trailing !== null) {
+      chunk.end = trailing.range[1];
+      chunk.endLine = trailing.loc.end.line;
     }
   }
   markCommentBarriers(chunks, comments);
@@ -169,8 +156,8 @@ export function buildChunks(
 
 /**
  * Any comment that belongs to no chunk breaks the block between its two
- * neighbouring chunks. Chunks and comments are both ordered by
- * position, so one merge scan suffices.
+ * neighbouring chunks. Chunks and comments are both ordered by position, so
+ * one merge scan suffices.
  */
 function markCommentBarriers(chunks: Chunk[], comments: Comment[]): void {
   let index = 0;
@@ -191,21 +178,17 @@ function markCommentBarriers(chunks: Chunk[], comments: Comment[]): void {
 }
 
 /**
- * Split chunks into blocks. Sorting never crosses a block boundary.
+ * Split chunks into blocks. Sorting never crosses a block boundary: blank
+ * lines, other statements and unattached comments all end the current block.
  * `chunks` is never empty: the rule bails out earlier on fewer than two imports.
  */
-export function groupIntoBlocks(chunks: Chunk[], groupByBlankLine: boolean): Chunk[][] {
+export function groupIntoBlocks(chunks: Chunk[]): Chunk[][] {
   const blocks: Chunk[][] = [];
   let current: Chunk[] = [chunks[0] as Chunk];
   for (let i = 1; i < chunks.length; i++) {
     const chunk = chunks[i] as Chunk;
     const previous = chunks[i - 1] as Chunk;
-    const breaks =
-      chunk.barrierBefore ||
-      previous.frozen ||
-      chunk.frozen ||
-      (groupByBlankLine && chunk.startLine - previous.endLine > 1);
-    if (breaks) {
+    if (chunk.barrierBefore || chunk.startLine - previous.endLine > 1) {
       blocks.push(current);
       current = [chunk];
     } else {
@@ -217,18 +200,14 @@ export function groupIntoBlocks(chunks: Chunk[], groupByBlankLine: boolean): Chu
 }
 
 /**
- * O(n) pre-check: in a healthy codebase almost every block is already
- * sorted, so the sort and the fix-text concatenation are skipped entirely.
+ * O(n) pre-check: in a healthy codebase almost every block is already sorted,
+ * so the sort and the fix-text concatenation are skipped entirely.
  */
-export function isBlockSorted(
-  block: Chunk[],
-  comparator: Comparator,
-  pinSideEffectImports: boolean,
-): boolean {
+export function isBlockSorted(block: Chunk[], pinSideEffectImports: boolean): boolean {
   let previous: Chunk | null = null;
   for (const chunk of block) {
     if (pinSideEffectImports && chunk.isSideEffect) continue;
-    if (previous !== null && comparator(previous, chunk) > 0) return false;
+    if (previous !== null && compare(previous, chunk) > 0) return false;
     previous = chunk;
   }
   return true;
@@ -238,15 +217,11 @@ export function isBlockSorted(
  * Sort a block. With `pinSideEffectImports` on, side-effect imports keep their
  * slot and the rest sorts around them.
  */
-export function sortBlock(
-  block: Chunk[],
-  comparator: Comparator,
-  pinSideEffectImports: boolean,
-): Chunk[] {
+export function sortBlock(block: Chunk[], pinSideEffectImports: boolean): Chunk[] {
   if (!pinSideEffectImports) {
-    return [...block].sort(comparator);
+    return [...block].sort(compare);
   }
-  const movable = block.filter((chunk) => !chunk.isSideEffect).sort(comparator);
+  const movable = block.filter((chunk) => !chunk.isSideEffect).sort(compare);
   let next = 0;
   return block.map((chunk) => (chunk.isSideEffect ? chunk : (movable[next++] as Chunk)));
 }

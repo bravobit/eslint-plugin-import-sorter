@@ -25,24 +25,23 @@ describe('integration & packaging', () => {
     }).default;
   }, 120_000);
 
-  it('loads via import() with both rules present', () => {
+  it('loads via import() with both rules and the css language present', () => {
     expect(esmPlugin.rules['sort-imports']).toBeDefined();
-    expect(esmPlugin.rules['sort-named-imports']).toBeDefined();
-    expect(esmPlugin.meta.name).toBe('@bravobit/eslint-plugin-import-sorter');
+    expect(esmPlugin.rules['sort-declarations']).toBeDefined();
+    expect(esmPlugin.languages.css).toBeDefined();
+    expect(esmPlugin.meta.name).toBe('@bravobit/eslint-plugin-waterfall');
     expect(esmPlugin.meta.version).toBe(pkg.version);
   });
 
-  it('loads via require() with both rules present, no .default needed', () => {
-    const cjsPlugin = require('../dist/index.cjs') as Plugin & { default: Plugin };
-    // Angular CLI generates CommonJS configs: `require(...)` must be the
-    // plugin itself, with `.default` kept for interop consumers.
+  it('loads via require() with the same shape, no .default needed', () => {
+    const cjsPlugin = require('../dist/index.cjs') as Plugin;
     expect(cjsPlugin.rules['sort-imports']).toBeDefined();
-    expect(cjsPlugin.rules['sort-named-imports']).toBeDefined();
-    expect(cjsPlugin.configs.recommended).toHaveLength(1);
-    expect(cjsPlugin.default).toBe(cjsPlugin);
+    expect(cjsPlugin.rules['sort-declarations']).toBeDefined();
+    expect(cjsPlugin.languages.css).toBeDefined();
+    expect(cjsPlugin.configs.recommended).toHaveLength(2);
   });
 
-  it('fixes through a real ESLint instance with configs.recommended', async () => {
+  it('fixes a JS file through a real ESLint instance with configs.recommended', async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       baseConfig: esmPlugin.configs.recommended,
@@ -50,45 +49,79 @@ describe('integration & packaging', () => {
     });
     const [result] = await eslint.lintText(
       "import { a } from 'x';\nimport { bbbb } from 'yyyy';\n",
-      { filePath: 'component.js' },
+      { filePath: 'component.ts' },
     );
     expect(result?.output).toBe("import { bbbb } from 'yyyy';\nimport { a } from 'x';\n");
   });
 
-  it('honours a file-wide eslint-disable for the real rule id', async () => {
+  it('fixes an SCSS file through a real ESLint instance with configs.recommended', async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
-      baseConfig: esmPlugin.configs.all,
+      baseConfig: esmPlugin.configs.recommended,
+      fix: true,
+    });
+    const [result] = await eslint.lintText(
+      '.button {\n  color: red;\n  background-color: hotpink;\n}\n',
+      { filePath: 'component.scss' },
+    );
+    expect(result?.output).toBe(
+      '.button {\n  background-color: hotpink;\n  color: red;\n}\n',
+    );
+  });
+
+  it('honours a file-wide eslint-disable for the import rule id', async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      baseConfig: esmPlugin.configs.recommended,
     });
     const [result] = await eslint.lintText(
       [
-        '/* eslint-disable import-sorter/sort-imports */',
+        '/* eslint-disable waterfall/sort-imports */',
         "import { a } from 'x';",
         "import { bbbb } from 'yyyy';",
         '',
       ].join('\n'),
-      { filePath: 'component.js' },
+      { filePath: 'component.ts' },
     );
     const ruleMessages = result?.messages.filter(
-      (message) => message.ruleId === 'import-sorter/sort-imports',
+      (message) => message.ruleId === 'waterfall/sort-imports',
     );
     expect(ruleMessages).toEqual([]);
   });
 
-  it('converges in a single verifyAndFix run with both rules enabled', () => {
+  it('honours eslint-disable comments inside CSS files', async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      baseConfig: esmPlugin.configs.recommended,
+    });
+    const [result] = await eslint.lintText(
+      [
+        '/* eslint-disable waterfall/sort-declarations */',
+        '.button {',
+        '  color: red;',
+        '  background-color: hotpink;',
+        '}',
+        '',
+      ].join('\n'),
+      { filePath: 'component.scss' },
+    );
+    const ruleMessages = result?.messages.filter(
+      (message) => message.ruleId === 'waterfall/sort-declarations',
+    );
+    expect(ruleMessages).toEqual([]);
+  });
+
+  it('converges in a single verifyAndFix run', () => {
     const linter = new Linter();
     const config: Linter.Config = {
-      plugins: { 'import-sorter': esmPlugin as never },
+      plugins: { waterfall: esmPlugin as never },
       languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-      rules: {
-        'import-sorter/sort-imports': 'error',
-        'import-sorter/sort-named-imports': 'error',
-      },
+      rules: { 'waterfall/sort-imports': 'error' },
     };
-    const code = "import { z, aab } from 'x';\nimport { bbbb } from 'yyyy';\n";
+    const code = "import { z } from 'x';\nimport { bbbb } from 'yyyy';\n";
     const first = linter.verifyAndFix(code, config, 'file.js');
     expect(first.messages).toEqual([]);
-    expect(first.output).toBe("import { bbbb } from 'yyyy';\nimport { aab, z } from 'x';\n");
+    expect(first.output).toBe("import { bbbb } from 'yyyy';\nimport { z } from 'x';\n");
 
     const second = linter.verifyAndFix(first.output, config, 'file.js');
     expect(second.fixed).toBe(false);

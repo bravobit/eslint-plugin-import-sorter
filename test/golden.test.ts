@@ -21,13 +21,13 @@ describe('golden: angular component fixture', () => {
       input,
       {
         files: ['**/*.ts'],
-        plugins: { 'import-sorter': plugin },
+        plugins: { waterfall: plugin },
         languageOptions: {
           parser: tsParser as Linter.Parser,
           ecmaVersion: 'latest',
           sourceType: 'module',
         },
-        rules: { 'import-sorter/sort-imports': 'error' },
+        rules: { 'waterfall/sort-imports': 'error' },
       },
       'angular-component.ts',
     );

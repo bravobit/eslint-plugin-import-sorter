@@ -2,7 +2,6 @@ import type { Rule } from 'eslint';
 import type { ImportDeclaration } from 'estree';
 import type { Chunk } from '../core/chunks.js';
 import { buildChunks, groupIntoBlocks, isBlockSorted, sortBlock } from '../core/chunks.js';
-import { createComparator } from '../core/compare.js';
 import { detectLineEnding } from '../core/newline.js';
 import { resolveSortImportsOptions, sortImportsSchema } from '../options.js';
 
@@ -11,19 +10,17 @@ const sortImports: Rule.RuleModule = {
     type: 'layout',
     docs: {
       description: 'Sort top-level imports by line length, longest first.',
-      url: 'https://github.com/bravobit/eslint-plugin-import-sorter/blob/main/docs/rules/sort-imports.md',
+      url: 'https://github.com/bravobit/eslint-plugin-waterfall/blob/main/docs/rules/sort-imports.md',
     },
     fixable: 'code',
     schema: sortImportsSchema,
     messages: {
       unsorted: 'Imports should be sorted by line length, longest first.',
-      unsortedAsc: 'Imports should be sorted by line length, shortest first.',
     },
   },
 
   create(context) {
     const options = resolveSortImportsOptions(context.options);
-    const comparator = createComparator(options.descending);
 
     return {
       // One Program visitor, no Program:exit. Reports always land on an
@@ -53,19 +50,19 @@ const sortImports: Rule.RuleModule = {
 
         const sourceCode = context.sourceCode;
         const text = sourceCode.text;
-        const chunks = buildChunks(sourceCode, importNodes, options);
+        const chunks = buildChunks(sourceCode, importNodes, options.pinnedCommentPattern);
         for (let i = 0; i < chunks.length; i++) {
           if (statementBarrier[i] === true) (chunks[i] as Chunk).barrierBefore = true;
         }
 
-        const blocks = groupIntoBlocks(chunks, options.groupByBlankLine);
+        const blocks = groupIntoBlocks(chunks);
         let lineEnding: string | null = null;
 
         for (const block of blocks) {
-          if (block.length < options.minimumImports) continue;
-          if (isBlockSorted(block, comparator, options.pinSideEffectImports)) continue;
+          if (block.length < 2) continue;
+          if (isBlockSorted(block, options.pinSideEffectImports)) continue;
 
-          const result = sortBlock(block, comparator, options.pinSideEffectImports);
+          const result = sortBlock(block, options.pinSideEffectImports);
           let mismatch = 0;
           while (block[mismatch] === result[mismatch]) mismatch++;
 
@@ -78,7 +75,7 @@ const sortImports: Rule.RuleModule = {
 
           context.report({
             node: (block[mismatch] as Chunk).node,
-            messageId: options.descending ? 'unsorted' : 'unsortedAsc',
+            messageId: 'unsorted',
             // One replacement per block; per-import fixes would overlap
             // and trigger "Circular fixes detected".
             fix: (fixer) => fixer.replaceTextRange([blockStart, blockEnd], fixedText),

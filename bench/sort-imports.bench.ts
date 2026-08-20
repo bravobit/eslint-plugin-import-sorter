@@ -6,9 +6,9 @@ import plugin from '../src/index.js';
 const linter = new Linter();
 
 const config: Linter.Config = {
-  plugins: { 'import-sorter': plugin },
+  plugins: { waterfall: plugin },
   languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
-  rules: { 'import-sorter/sort-imports': 'error' },
+  rules: { 'waterfall/sort-imports': 'error' },
 };
 
 /** Deterministic PRNG so every run benchmarks identical input. */

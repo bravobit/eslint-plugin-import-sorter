@@ -9,15 +9,9 @@ export default defineConfig({
   define: {
     __VERSION__: JSON.stringify(pkg.version),
   },
-  // `require('@bravobit/eslint-plugin-import-sorter')` must return the plugin
-  // directly (Angular CLI generates CommonJS eslint configs). The
-  // bundle only assigns `exports.default`, so re-point module.exports at the
-  // plugin and keep the named/default properties for interop consumers.
-  outputOptions(options, format, context) {
-    if (format === 'cjs' && !context.cjsDts) {
-      options.footer =
-        'module.exports = exports.default;\nObject.assign(module.exports, exports);';
-    }
-    return options;
-  },
+  // tsdown's cjsDefault emits `module.exports = plugin`, so
+  // `require('@bravobit/eslint-plugin-waterfall')` returns the plugin directly
+  // (Angular CLI generates CommonJS eslint configs). The matching `export =`
+  // rewrite of dist/index.d.cts happens in scripts/fix-cjs-types.mjs, which
+  // runs as part of `pnpm build`.
 });
