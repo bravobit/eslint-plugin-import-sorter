@@ -61,11 +61,11 @@ describe('integration & packaging', () => {
       fix: true,
     });
     const [result] = await eslint.lintText(
-      '.button {\n  color: red;\n  background-color: hotpink;\n}\n',
+      '.button {\n  background-color: hotpink;\n  color: red;\n}\n',
       { filePath: 'component.scss' },
     );
     expect(result?.output).toBe(
-      '.button {\n  background-color: hotpink;\n  color: red;\n}\n',
+      '.button {\n  color: red;\n  background-color: hotpink;\n}\n',
     );
   });
 
@@ -98,8 +98,8 @@ describe('integration & packaging', () => {
       [
         '/* eslint-disable waterfall/sort-declarations */',
         '.button {',
-        '  color: red;',
         '  background-color: hotpink;',
+        '  color: red;',
         '}',
         '',
       ].join('\n'),

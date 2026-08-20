@@ -1,6 +1,7 @@
 # waterfall/sort-declarations
 
-Sort the declarations inside CSS/SCSS blocks by line length, longest first.
+Sort the declarations inside CSS/SCSS blocks by line length, shortest first —
+the block widens toward its base.
 Fixable (`--fix`). Requires the bundled `waterfall/css` language:
 
 ```js
@@ -21,7 +22,7 @@ tolerant scanner does not recognise, and at comments that belong to no
 declaration (including directive comments such as `stylelint-disable`). Each
 group sorts independently by:
 
-1. length of the declaration as one line (UTF-16 code units), longest first;
+1. length of the declaration as one line (UTF-16 code units), shortest first;
 2. on a tie: original order (stable).
 
 Comments directly above a declaration (own line) and at most one trailing
@@ -38,8 +39,8 @@ Examples of **incorrect** code:
 
 ```scss
 .button {
-  color: white;
   background-color: $color-primary;
+  color: white;
 }
 ```
 
@@ -47,8 +48,8 @@ Examples of **correct** code:
 
 ```scss
 .button {
-  background-color: $color-primary;
   color: white;
+  background-color: $color-primary;
 }
 ```
 

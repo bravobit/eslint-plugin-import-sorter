@@ -5,7 +5,8 @@ ESLint plugin that sorts by **line length, longest first** — the visual
 
 - **`waterfall/sort-imports`** — top-level imports in JS/TS files;
 - **`waterfall/sort-declarations`** — declarations inside the braces of CSS
-  and SCSS rules, via the built-in `waterfall/css` language.
+  and SCSS rules (there the waterfall runs the other way: shortest first),
+  via the built-in `waterfall/css` language.
 
 No grouping by origin, no alphabetizing, no options to study. Just the ladder.
 
@@ -18,25 +19,25 @@ import {RouterLink} from '@angular/router';
 ```
 
 ```scss
-// scss, after --fix
+// scss, after --fix — shortest first
 .button {
-    background-color: $color-primary;
-    border-radius: 4px;
-    display: flex;
     color: white;
+    display: flex;
+    border-radius: 4px;
+    background-color: $color-primary;
 
     &:hover {
-        background-color: $color-primary-dark;
         cursor: pointer;
+        background-color: $color-primary-dark;
     }
 }
 ```
 
 The sort key for imports: length of the statement as one line (UTF-16 code
 units), then — on a tie — the position of the `from` keyword (furthest right
-first), then the original order (stable). Declarations use the same length
-key with stable ties. Multiline statements are *measured* as one line but
-never reformatted.
+first), then the original order (stable). Declarations sort the other way
+around — shortest first, stable ties — so a block widens toward its base.
+Multiline statements are *measured* as one line but never reformatted.
 
 Comments travel with their statement; license headers and directive comments
 (`eslint-disable`, `stylelint-disable`, `@ts-*`, `prettier-ignore`, …) stay
@@ -87,7 +88,7 @@ export default [
 | Rule | Description |
 | --- | --- |
 | [`waterfall/sort-imports`](docs/rules/sort-imports.md) | Sort top-level imports by line length, longest first. |
-| [`waterfall/sort-declarations`](docs/rules/sort-declarations.md) | Sort CSS/SCSS declarations by line length, longest first. |
+| [`waterfall/sort-declarations`](docs/rules/sort-declarations.md) | Sort CSS/SCSS declarations by line length, shortest first. |
 
 ## Options
 
@@ -98,8 +99,9 @@ Deliberately minimal:
 | `sort-imports` | `pinSideEffectImports` | `true` | `import 'polyfill'` keeps its position; the rest sorts around it. Turning this off can change runtime behaviour. |
 | both | `pinnedCommentPattern` | – | Extra regex for comments that must never move, on top of the built-in directive list. |
 
-Everything else is fixed behaviour: longest first, blank lines split groups,
-comments move with their statement, groups need at least two entries.
+Everything else is fixed behaviour: imports longest first, declarations
+shortest first, blank lines split groups, comments move with their statement,
+groups need at least two entries.
 
 ## What sort-declarations will not touch
 

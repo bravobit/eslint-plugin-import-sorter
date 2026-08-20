@@ -1,14 +1,15 @@
 import type { Rule } from 'eslint';
 import type { CssBlock, CssComment, CssDeclaration, CssStatement, CssStyleSheet } from '../core/css.js';
 import type { CssSourceCode } from '../css-language.js';
-import type { Sortable } from '../core/compare.js';
-import { compare } from '../core/compare.js';
 import { toSingleLine } from '../core/measure.js';
 import { detectLineEnding } from '../core/newline.js';
 import { resolveSortDeclarationsOptions, sortDeclarationsSchema } from '../options.js';
 
-interface DeclarationChunk extends Sortable {
+interface DeclarationChunk {
   readonly node: CssDeclaration;
+  readonly index: number;
+  /** Length of the declaration as if it were written on one line. */
+  readonly length: number;
   /** Range start, including attached leading comments. */
   start: number;
   /** Range end, including the attached trailing comment. */
@@ -21,17 +22,28 @@ interface DeclarationChunk extends Sortable {
   readonly hasSemicolon: boolean;
 }
 
+/**
+ * Unlike imports, declarations cascade from short to long: shortest first,
+ * stable on ties.
+ */
+function compareChunks(a: DeclarationChunk, b: DeclarationChunk): number {
+  if (a.length !== b.length) {
+    return a.length - b.length;
+  }
+  return a.index - b.index;
+}
+
 const sortDeclarations: Rule.RuleModule = {
   meta: {
     type: 'layout',
     docs: {
-      description: 'Sort CSS/SCSS declarations by line length, longest first.',
+      description: 'Sort CSS/SCSS declarations by line length, shortest first.',
       url: 'https://github.com/bravobit/eslint-plugin-waterfall/blob/main/docs/rules/sort-declarations.md',
     },
     fixable: 'code',
     schema: sortDeclarationsSchema,
     messages: {
-      unsorted: 'Declarations should be sorted by line length, longest first.',
+      unsorted: 'Declarations should be sorted by line length, shortest first.',
     },
   },
 
@@ -96,7 +108,6 @@ const sortDeclarations: Rule.RuleModule = {
         node,
         index,
         length,
-        fromPosition: -1,
         start,
         end,
         startLine: node.loc.start.line,
@@ -154,14 +165,14 @@ const sortDeclarations: Rule.RuleModule = {
 
       let sorted = true;
       for (let i = 1; i < run.length; i++) {
-        if (compare(run[i - 1] as DeclarationChunk, run[i] as DeclarationChunk) > 0) {
+        if (compareChunks(run[i - 1] as DeclarationChunk, run[i] as DeclarationChunk) > 0) {
           sorted = false;
           break;
         }
       }
       if (sorted) return;
 
-      const result = [...run].sort(compare);
+      const result = [...run].sort(compareChunks);
       let mismatch = 0;
       while (run[mismatch] === result[mismatch]) mismatch++;
 

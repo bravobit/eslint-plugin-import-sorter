@@ -1,5 +1,12 @@
 # @bravobit/eslint-plugin-waterfall
 
+## 2.0.1
+
+### Patch Changes
+
+- `sort-declarations` now sorts shortest first (the block widens toward its
+  base) instead of longest first. Imports keep sorting longest first.
+
 ## 2.0.0
 
 ### Major Changes
@@ -18,7 +25,7 @@
 
 - New `waterfall/css` language: a dependency-free, tolerant CSS/SCSS scanner.
 - New `waterfall/sort-declarations` rule: sorts declarations inside blocks by
-  line length, longest first — with comment attachment, blank-line groups,
+  line length — with comment attachment, blank-line groups,
   barriers for at-rules/SCSS variables/unknown syntax, and a
   duplicate-property bail-out for cascade fallbacks.
 
