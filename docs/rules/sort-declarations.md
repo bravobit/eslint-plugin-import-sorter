@@ -23,7 +23,10 @@ declaration (including directive comments such as `stylelint-disable`). Each
 group sorts independently by:
 
 1. length of the declaration as one line (UTF-16 code units), shortest first;
-2. on a tie: original order (stable).
+2. on equal length: the offset of the first `:` — furthest left first, so the
+   shortest property name wins (the mirror image of the imports `from`
+   tiebreaker);
+3. on a full tie: original order (stable).
 
 Comments directly above a declaration (own line) and at most one trailing
 comment on its last line move together with it. Indentation per line is

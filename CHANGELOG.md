@@ -1,5 +1,13 @@
 # @bravobit/eslint-plugin-waterfall
 
+## 2.0.2
+
+### Patch Changes
+
+- `sort-declarations` breaks length ties on the position of the first `:` —
+  furthest left first, so the shortest property name wins. Full ties keep
+  their original order.
+
 ## 2.0.1
 
 ### Patch Changes

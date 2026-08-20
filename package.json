@@ -1,6 +1,6 @@
 {
   "name": "@bravobit/eslint-plugin-waterfall",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "ESLint plugin that sorts imports and CSS/SCSS declarations by line length, longest first \u2014 the waterfall.",
   "type": "module",
   "license": "MIT",

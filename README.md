@@ -36,7 +36,8 @@ import {RouterLink} from '@angular/router';
 The sort key for imports: length of the statement as one line (UTF-16 code
 units), then — on a tie — the position of the `from` keyword (furthest right
 first), then the original order (stable). Declarations sort the other way
-around — shortest first, stable ties — so a block widens toward its base.
+around — shortest first, with the position of the `:` (furthest left first)
+as tiebreaker — so a block widens toward its base.
 Multiline statements are *measured* as one line but never reformatted.
 
 Comments travel with their statement; license headers and directive comments

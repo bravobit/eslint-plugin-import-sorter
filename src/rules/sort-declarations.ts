@@ -10,6 +10,8 @@ interface DeclarationChunk {
   readonly index: number;
   /** Length of the declaration as if it were written on one line. */
   readonly length: number;
+  /** Offset of the first `:` in the single-line text — lazy, only read on ties. */
+  readonly colonPosition: number;
   /** Range start, including attached leading comments. */
   start: number;
   /** Range end, including the attached trailing comment. */
@@ -23,12 +25,19 @@ interface DeclarationChunk {
 }
 
 /**
- * Unlike imports, declarations cascade from short to long: shortest first,
- * stable on ties.
+ * Unlike imports, declarations cascade from short to long: shortest first.
+ * Length ties break on the position of the `:` — furthest left first, so the
+ * shortest property name wins (the mirror image of the imports `from`
+ * tiebreaker) — and full ties keep their original order.
  */
 function compareChunks(a: DeclarationChunk, b: DeclarationChunk): number {
   if (a.length !== b.length) {
     return a.length - b.length;
+  }
+  const aColon = a.colonPosition;
+  const bColon = b.colonPosition;
+  if (aColon !== bColon) {
+    return aColon - bColon;
   }
   return a.index - b.index;
 }
@@ -100,10 +109,15 @@ const sortDeclarations: Rule.RuleModule = {
 
     function createChunk(node: CssDeclaration, index: number): DeclarationChunk {
       const [start, end] = node.range;
-      const length =
-        node.loc.start.line === node.loc.end.line
-          ? end - start
-          : toSingleLine(text.slice(start, end)).length;
+      let singleLine: string | null = null;
+      let length: number;
+      if (node.loc.start.line === node.loc.end.line) {
+        length = end - start;
+      } else {
+        singleLine = toSingleLine(text.slice(start, end));
+        length = singleLine.length;
+      }
+      let colonPosition: number | undefined;
       return {
         node,
         index,
@@ -114,6 +128,14 @@ const sortDeclarations: Rule.RuleModule = {
         endLine: node.loc.end.line,
         startColumn: node.loc.start.column,
         hasSemicolon: text.charCodeAt(end - 1) === 59 /* ; */,
+        // Lazy and memoized: only computed when two lengths tie.
+        get colonPosition(): number {
+          if (colonPosition === undefined) {
+            singleLine ??= text.slice(start, end);
+            colonPosition = singleLine.indexOf(':');
+          }
+          return colonPosition;
+        },
       };
     }
 

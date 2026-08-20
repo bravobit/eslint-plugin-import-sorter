@@ -41,7 +41,15 @@ describe('sort-declarations', () => {
     expect(messages('.a {\n  color: red;\n  background-color: pink;\n}\n')).toEqual([]);
   });
 
-  it('keeps the original order on a length tie (stable)', () => {
+  it('breaks length ties on the colon position, furthest left first', () => {
+    expect(
+      fix('.a {\n  padding: 0 12px;\n  font-size: 14px;\n  min-width: 40px;\n  cursor: pointer;\n}\n'),
+    ).toBe(
+      '.a {\n  cursor: pointer;\n  padding: 0 12px;\n  font-size: 14px;\n  min-width: 40px;\n}\n',
+    );
+  });
+
+  it('keeps the original order on a full tie (stable)', () => {
     expect(messages('.a {\n  aa: 1;\n  bb: 2;\n}\n')).toEqual([]);
     expect(messages('.a {\n  bb: 2;\n  aa: 1;\n}\n')).toEqual([]);
   });
