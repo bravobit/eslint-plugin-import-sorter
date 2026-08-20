@@ -1,80 +1,84 @@
-# @bravobit/eslint-plugin-import-sorter
+# @bravobit/eslint-plugin-waterfall
 
-ESLint plugin that sorts top-level imports by **line length, longest first** —
-the visual "waterfall" — with an autofix. No grouping by origin, no
-alphabetizing; just the ladder.
+ESLint plugin that sorts by **line length, longest first** — the visual
+"waterfall". It does this in two places:
+
+- **`waterfall/sort-imports`** — top-level imports in JS/TS files;
+- **`waterfall/sort-declarations`** — declarations inside the braces of CSS
+  and SCSS rules, via the built-in `waterfall/css` language.
+
+No grouping by origin, no alphabetizing, no options to study. Just the ladder.
 
 ```ts
-// Before
-import {toSignal} from '@angular/core/rxjs-interop';
-import {RouterLink} from '@angular/router';
-import {ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, Renderer2, ViewEncapsulation} from '@angular/core';
-import {BbAvatar, BbButton, BbFormControl, BbFormSubmit, BbIcon, BbInput} from '@bravobit/bb-foundation/elements';
-
-// After
-import {ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, Renderer2, ViewEncapsulation} from '@angular/core';
-import {BbAvatar, BbButton, BbFormControl, BbFormSubmit, BbIcon, BbInput} from '@bravobit/bb-foundation/elements';
+// imports, after --fix
+import {ChangeDetectionStrategy, Component, ElementRef, inject, OnInit} from '@angular/core';
+import {BbAvatar, BbButton, BbFormControl, BbIcon} from '@bravobit/bb-foundation/elements';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
 ```
 
-The sort key, in order:
+```scss
+// scss, after --fix
+.button {
+    background-color: $color-primary;
+    border-radius: 4px;
+    display: flex;
+    color: white;
 
-1. **Length of the import as one line** — longest first. Multiline imports are
-   *measured* as if they were a single line, but never reformatted. Length is
-   counted in UTF-16 code units (`String.prototype.length`), so an emoji in a
-   module path counts as 2.
-2. **On equal length: the position of the `from` keyword** — furthest right
-   first. A longer specifier list with a shorter module path wins.
-3. **On a full tie: the original order** (stable).
+    &:hover {
+        background-color: $color-primary-dark;
+        cursor: pointer;
+    }
+}
+```
 
-Comments travel with their import, license headers and directive comments
-(`eslint-disable`, `@ts-*`, `prettier-ignore`, …) stay exactly where they are,
-and blank lines split imports into independently sorted blocks.
+The sort key for imports: length of the statement as one line (UTF-16 code
+units), then — on a tie — the position of the `from` keyword (furthest right
+first), then the original order (stable). Declarations use the same length
+key with stable ties. Multiline statements are *measured* as one line but
+never reformatted.
+
+Comments travel with their statement; license headers and directive comments
+(`eslint-disable`, `stylelint-disable`, `@ts-*`, `prettier-ignore`, …) stay
+exactly where they are and act as sort boundaries. Blank lines split
+statements into independently sorted groups.
 
 ## Install
 
 ```bash
-pnpm add -D @bravobit/eslint-plugin-import-sorter
-npm install -D @bravobit/eslint-plugin-import-sorter
-yarn add -D @bravobit/eslint-plugin-import-sorter
+pnpm add -D @bravobit/eslint-plugin-waterfall
+npm install -D @bravobit/eslint-plugin-waterfall
 ```
 
 Requires ESLint `^9.15.0 || ^10.0.0` (flat config) and Node 20.19+, 22.13+ or 24+.
 
-## Usage (flat config, ESM)
+## Usage
 
 ```js
-// eslint.config.js
-import importSorter from '@bravobit/eslint-plugin-import-sorter';
+// eslint.config.js / eslint.config.mjs
+import waterfall from '@bravobit/eslint-plugin-waterfall';
 
 export default [
-  ...importSorter.configs.recommended, // sort-imports as "warn"
-  // or: ...importSorter.configs.all   // both rules as "error"
+  ...waterfall.configs.recommended, // both rules as "warn", js/ts + css/scss
 ];
 ```
 
-## Usage (flat config, CommonJS)
+CommonJS works identically (`const waterfall = require('@bravobit/eslint-plugin-waterfall')`).
 
-Angular CLI still generates a CommonJS `eslint.config.js`; that works too:
-
-```js
-// eslint.config.js
-const importSorter = require('@bravobit/eslint-plugin-import-sorter');
-
-module.exports = [...importSorter.configs.recommended];
-```
-
-Or configure the rules by hand:
+Or configure by hand:
 
 ```js
 export default [
   {
-    plugins: { 'import-sorter': importSorter },
-    rules: {
-      'import-sorter/sort-imports': ['warn', { order: 'desc' }],
-      'import-sorter/sort-named-imports': 'warn',
-    },
+    files: ['**/*.{js,ts}'],
+    plugins: { waterfall },
+    rules: { 'waterfall/sort-imports': 'warn' },
+  },
+  {
+    files: ['**/*.{css,scss}'],
+    plugins: { waterfall },
+    language: 'waterfall/css',
+    rules: { 'waterfall/sort-declarations': 'warn' },
   },
 ];
 ```
@@ -83,94 +87,68 @@ export default [
 
 | Rule | Description |
 | --- | --- |
-| [`import-sorter/sort-imports`](docs/rules/sort-imports.md) | Sort top-level imports by line length, longest first. |
-| [`import-sorter/sort-named-imports`](docs/rules/sort-named-imports.md) | Sort the specifiers inside the braces by length, longest first. |
+| [`waterfall/sort-imports`](docs/rules/sort-imports.md) | Sort top-level imports by line length, longest first. |
+| [`waterfall/sort-declarations`](docs/rules/sort-declarations.md) | Sort CSS/SCSS declarations by line length, longest first. |
 
-## Options — `sort-imports`
+## Options
 
-| Option | Type | Default | Behaviour |
+Deliberately minimal:
+
+| Rule | Option | Default | Behaviour |
 | --- | --- | --- | --- |
-| `order` | `'desc' \| 'asc'` | `'desc'` | `desc` puts the longest on top. `asc` also flips the `from` tiebreaker. |
-| `groupByBlankLine` | `boolean` | `true` | `false` ignores blank lines between imports and sorts the whole contiguous import block as one (the blank lines disappear). |
-| `pinSideEffectImports` | `boolean` | `true` | `import 'polyfill'` keeps its position; the rest sorts around it. See the warning below before turning this off. |
-| `moveComments` | `boolean` | `true` | `false` leaves every comment where it is; comments then act as block breakers. |
-| `pinnedCommentPattern` | `string` (regex source) | – | Extra patterns for comments that must never move, on top of the built-in list (`eslint-disable`, `@ts-*`, `@license`, `prettier-ignore`, `istanbul ignore`, `webpackChunkName`, …). |
-| `minimumImports` | `integer >= 2` | `2` | Blocks with fewer imports than this are never reported. |
+| `sort-imports` | `pinSideEffectImports` | `true` | `import 'polyfill'` keeps its position; the rest sorts around it. Turning this off can change runtime behaviour. |
+| both | `pinnedCommentPattern` | – | Extra regex for comments that must never move, on top of the built-in directive list. |
 
-## Options — `sort-named-imports`
+Everything else is fixed behaviour: longest first, blank lines split groups,
+comments move with their statement, groups need at least two entries.
 
-| Option | Type | Default | Behaviour |
-| --- | --- | --- | --- |
-| `order` | `'desc' \| 'asc'` | `'desc'` | Longest specifier first, or shortest first. |
+## What sort-declarations will not touch
 
-## Does this work with Prettier?
+- **SCSS variables** (`$x: …`) — order-dependent, they stay put and split groups.
+- **At-rules** (`@include`, `@extend`, …) and nested rules — boundaries.
+- **Duplicate properties** in one group (`display: -webkit-box; display: flex;`)
+  — cascade fallbacks whose order is meaning, the whole group is left alone.
+- Anything the tolerant scanner does not recognise — unknown syntax becomes a
+  boundary, never a rewrite.
 
-**Watch out.** At a normal `printWidth` (80–120) Prettier wraps long imports
-onto multiple lines, and a wrapped import no longer *looks* long — the visual
-waterfall is gone. The rule still measures multiline imports correctly (as if
-they were one line), but the aesthetic effect only survives if imports stay on
-one line. Recommendations:
+## Does this work with Prettier / stylelint?
 
-- set `printWidth` high enough that imports do not wrap, or
-- exclude imports from wrapping (keep them out of Prettier's reach), or
-- accept that only the not-yet-wrapped imports show the ladder.
+At a normal `printWidth`, Prettier wraps long imports onto multiple lines and
+the visual waterfall disappears (the rule still measures wrapped statements
+correctly). Set `printWidth` high enough that imports stay on one line, or
+accept the effect only where they do. Stylelint's ordering rules
+(`order/properties-alphabetical-order` etc.) fight `sort-declarations` —
+enable one, not both.
 
-## Why not eslint-plugin-perfectionist?
+## Sorting inside the import braces
 
-Perfectionist's `sort-imports` supports `type: 'line-length', order: 'desc'`,
-but its `fallbackSort` only supports *alphabetical / natural / line-length /
-custom* — not "position of the `from` keyword". Two imports of equal length
-then tie-break alphabetically instead of by where `from` sits, which breaks the
-waterfall on exactly the lines where it is most visible.
-
-If you run both plugins, disable the overlapping rules — they will fight over
-the same lines otherwise:
+`waterfall/sort-imports` orders whole lines, not the names inside `{ … }`.
+For alphabetical specifiers use ESLint core, which composes cleanly:
 
 ```js
 rules: {
-  'perfectionist/sort-imports': 'off',
-  'import/order': 'off',
-  'sort-imports': 'off', // ESLint core
+  'waterfall/sort-imports': 'warn',
+  'sort-imports': ['warn', { ignoreDeclarationSort: true, ignoreCase: true }],
 }
 ```
 
-## Side-effect imports and execution order
+## Why not eslint-plugin-perfectionist?
 
-Side-effect imports (`import 'zone.js';`) run code when they load, and the
-order in which they run can matter. That is why `pinSideEffectImports`
-defaults to `true`: those imports stay exactly where they are and everything
-else sorts around them. If you set it to `false`, side-effect imports sort by
-length like the rest — **this can change your program's runtime behaviour.**
-Only do that when you know the order is irrelevant.
+Perfectionist can sort by line length, but its `fallbackSort` cannot break
+ties on the position of the `from` keyword — exactly the lines where the
+waterfall is most visible. If you run both, disable
+`perfectionist/sort-imports` and `import/order`.
 
 ## Adopting in an existing codebase
 
-The first `--fix` over a large repo touches a lot of lines. Do that run as a
-separate, mechanical commit so reviews and `git blame` stay usable:
-
-```bash
-npx eslint --fix .
-git commit -am "style: sort imports by line length"
-```
+The first `--fix` touches a lot of lines. Do it as a separate, mechanical
+commit so reviews and `git blame` stay usable.
 
 ## Non-goals
 
-This plugin deliberately does **not**:
-
-- group imports by category (builtin/external/internal/…) — use
-  `eslint-plugin-perfectionist` or `import/order` for that;
-- sort alphabetically;
-- add or remove blank lines between groups;
-- reformat imports (multiline ↔ single line) — it only measures;
-- deduplicate imports;
-- sort `export … from` statements.
-
-## TypeScript note
-
-Tooling in this repo pins TypeScript to 6.x: `typescript-eslint` declares
-`typescript >=4.8.4 <6.1.0` as its peer range, so TypeScript 7 is blocked in
-`renovate.json` until typescript-eslint supports it. This only affects
-developing the plugin itself, not consuming it.
+No grouping by category, no alphabetical sorting of statements, no blank-line
+management, no reformatting (multiline ↔ single line), no deduplication, no
+`export … from` sorting, no LESS/Stylus.
 
 ## License
 

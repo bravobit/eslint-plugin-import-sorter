@@ -1,4 +1,4 @@
-# import-sorter/sort-imports
+# waterfall/sort-imports
 
 Sort top-level imports by line length, longest first. Fixable (`--fix`).
 
@@ -37,13 +37,9 @@ import { a } from 'x';
 ## Options
 
 ```js
-'import-sorter/sort-imports': ['warn', {
-  order: 'desc',              // 'desc' | 'asc'
-  groupByBlankLine: true,     // false: blank lines don't split blocks (and disappear)
-  pinSideEffectImports: true, // false: `import 'x'` sorts along (careful: runtime order!)
-  moveComments: true,         // false: comments stay put and break blocks
+'waterfall/sort-imports': ['warn', {
+  pinSideEffectImports: true,      // false: `import 'x'` sorts along (careful: runtime order!)
   pinnedCommentPattern: undefined, // extra regex for comments that must not move
-  minimumImports: 2,          // blocks smaller than this are ignored
 }]
 ```
 
@@ -57,11 +53,12 @@ therefore runtime behaviour.**
 
 ### `pinnedCommentPattern`
 
-The built-in pinned list already covers `eslint-disable|enable|env`, `globals`,
-`@ts-*`, `@license`, `@preserve`, `@vitest-environment`, `prettier-ignore`,
-`istanbul ignore`, `c8 ignore`, `v8 ignore`, `webpackChunkName` and `@jsx*`.
-Anything matching your extra pattern is treated the same way: it never moves
-and it splits the surrounding imports into separate blocks.
+The built-in pinned list covers `eslint-disable|enable|env`,
+`stylelint-disable|enable`, `globals`, `@ts-*`, `@license`, `@preserve`,
+`@vitest-environment`, `prettier-ignore`, `istanbul ignore`, `c8 ignore`,
+`v8 ignore`, `webpackChunkName` and `@jsx*`. Anything matching your extra
+pattern is treated the same way: it never moves and it splits the surrounding
+imports into separate blocks.
 
 ## When not to use it
 
@@ -74,5 +71,4 @@ and it splits the surrounding imports into separate blocks.
   pinned list doesn't cover — e.g. `// eslint-disable-next-line` above an
   import splits the block but does not pin the import below it, so that import
   can still sort away from the directive. Add such patterns to
-  `pinnedCommentPattern` and keep a blank line under them, or use
-  `moveComments: false`.
+  `pinnedCommentPattern` and keep a blank line under them.
