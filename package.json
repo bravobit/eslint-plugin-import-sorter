@@ -1,6 +1,6 @@
 {
   "name": "@bravobit/eslint-plugin-waterfall",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "ESLint plugin that sorts imports and CSS/SCSS declarations by line length — the waterfall — and formats Angular templates.",
   "type": "module",
   "license": "MIT",

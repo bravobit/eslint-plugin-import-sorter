@@ -139,7 +139,8 @@ function columnAfter(value: string, column: number): number {
 /** Moves the lines after the first by `delta` columns, never past the start of the line. */
 function shift(value: string, delta: number): string {
   if (delta === 0 || !value.includes('\n')) return value;
-  return value.replace(/\n([ \t]*)(?=[^\n])/g, (_, indentation: string) => {
+  // Lines with only whitespace stay as they are.
+  return value.replace(/\n([ \t]*)(?=\S)/g, (_, indentation: string) => {
     const width = Math.max(0, indentation.length + delta);
     return '\n' + ' '.repeat(width);
   });
@@ -157,6 +158,8 @@ export function formatTemplate(template: ParsedTemplate): string {
   const { text } = template;
 
   const columnOf = (offset: number): number => offset - (text.lastIndexOf('\n', offset - 1) + 1);
+  const lineIndentation = (offset: number): number =>
+    (/^[ \t]*/.exec(text.slice(text.lastIndexOf('\n', offset - 1) + 1)) as RegExpExecArray)[0].length;
   const raw = (node: { sourceSpan: ng.ParseSourceSpan }): string => text.slice(start(node), end(node));
   const isWhitespace = (node: TemplateNode): node is ng.Text => node instanceof ng.Text && raw(node).trim() === '';
 
@@ -227,13 +230,13 @@ export function formatTemplate(template: ParsedTemplate): string {
       if (content.some(child => !isInlineNode(child)) || (!keepsTextInPlace(element) && opening.includes('\n'))) {
         block = true;
       } else {
-        inline = printRun(children, columnAfter(opening, column), indent);
+        inline = printRun(children, columnAfter(opening, column), indent, lineIndentation(element.startSourceSpan.start.offset));
         block = inline.includes('\n');
       }
     }
 
     if (!block) {
-      return opening + (inline ?? printRun(children, columnAfter(opening, column), indent)) + closing;
+      return opening + (inline ?? printRun(children, columnAfter(opening, column), indent, lineIndentation(element.startSourceSpan.start.offset))) + closing;
     }
     const body = printChildren(children, indent + INDENT);
     return opening + (body === '' ? '' : '\n' + body) + '\n' + ' '.repeat(indent) + closing;
@@ -255,16 +258,23 @@ export function formatTemplate(template: ParsedTemplate): string {
     return out;
   };
 
-  /** Nodes on one line, as written; only elements inside are formatted. */
-  const printRun = (nodes: TemplateNode[], column: number, indent: number): string => {
+  /**
+   * Nodes on one line, as written; only elements inside are formatted. `sourceIndent` is the indentation
+   * of the source line the run started on, which lands on `indent`.
+   */
+  const printRun = (nodes: TemplateNode[], column: number, indent: number, sourceIndent: number): string => {
     let out = '';
     for (const node of nodes) {
       const at = columnAfter(out, column);
       if (node instanceof ng.Text) {
-        // Text lines follow the indentation of the line the run is on.
-        out += spaceInterpolations(raw(node))
-          .replace(/\n[ \t]*(?=[^\s])/g, '\n' + ' '.repeat(indent))
-          .replace(/[ \t]+(?=\n)/g, '');
+        // Text moves as a whole: its lines keep their indentation relative to its first line, which
+        // lands on the indentation of the line the run is on (a multi-line interpolation stays readable).
+        const value = spaceInterpolations(raw(node));
+        const leading = (/^\s*/.exec(value) as RegExpExecArray)[0];
+        const baseline = leading.includes('\n')
+          ? leading.length - leading.lastIndexOf('\n') - 1
+          : sourceIndent;
+        out += shift(value, indent - baseline).replace(/[ \t]+(?=\n)/g, '');
       } else if (node instanceof ng.Element) {
         out += printElement(node, at, indent);
       } else if (node instanceof ng.Block) {
@@ -337,7 +347,9 @@ export function formatTemplate(template: ParsedTemplate): string {
     const first = nodes[0] as TemplateNode;
     if (first instanceof ng.Block) return ' '.repeat(indent) + printBlockChain(nodes as ng.Block[], indent);
 
-    let line = printRun(nodes, indent, indent);
+    // The source indentation of the line the group's first character is on.
+    const contentStart = start(first) + (first instanceof ng.Text ? (/^\s*/.exec(raw(first)) as RegExpExecArray)[0].length : 0);
+    let line = printRun(nodes, indent, indent, lineIndentation(contentStart));
     if (first instanceof ng.Text) line = line.replace(/^\s+/, '');
     if (nodes[nodes.length - 1] instanceof ng.Text) line = line.replace(/\s+$/, '');
     return ' '.repeat(indent) + line;

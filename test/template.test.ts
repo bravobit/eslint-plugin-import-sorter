@@ -62,6 +62,16 @@ describe('template-format', () => {
       .toBe('<div>\n    <bb-note [text]="t"\n             type="info"/>\n    <span class="b"\n          id="a">x</span>\n</div>\n');
   });
 
+  it('keeps the indentation inside a multi-line interpolation', () => {
+    expect(fix('@if (x) {\n<strong class="t">\n{{\n    \'a\' | b:({\n        c: 1\n    })\n}}\n</strong>\n}\n'))
+      .toBe('@if (x) {\n    <strong class="t">\n        {{\n            \'a\' | b:({\n                c: 1\n            })\n        }}\n    </strong>\n}\n');
+  });
+
+  it('keeps running text over several lines in place', () => {
+    const input = '<div>\n    <p>\n        Opens the editor from\n        <code>x</code>. Saving stores the\n        document below.\n    </p>\n</div>\n';
+    expect(fix(input)).toBe(input);
+  });
+
   it('leaves a whole document alone', () => {
     const input = '<!doctype html>\n<html>\n<body><app-root></app-root></body>\n</html>\n';
     expect(new Linter().verify(input, config, 'index.html')).toEqual([]);

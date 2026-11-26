@@ -1,5 +1,13 @@
 # @bravobit/eslint-plugin-waterfall
 
+## 3.0.1
+
+### Patch Changes
+
+- `template-format` moves text over several lines as a whole: a multi-line
+  interpolation keeps the indentation inside it instead of being flattened
+  to one level, and running text keeps its relative indentation.
+
 ## 3.0.0
 
 ### Major Changes
