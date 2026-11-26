@@ -2,6 +2,8 @@ import type { Linter } from 'eslint';
 import { cssLanguage } from './css-language.js';
 import sortDeclarations from './rules/sort-declarations.js';
 import sortImports from './rules/sort-imports.js';
+import templateAttributeOrder from './rules/template-attribute-order.js';
+import templateFormat from './rules/template-format.js';
 
 interface PluginConfigs extends Record<string, Linter.Config[]> {
   recommended: Linter.Config[];
@@ -15,6 +17,8 @@ const plugin = {
   rules: {
     'sort-imports': sortImports,
     'sort-declarations': sortDeclarations,
+    'template-attribute-order': templateAttributeOrder,
+    'template-format': templateFormat,
   },
   languages: {
     css: cssLanguage,

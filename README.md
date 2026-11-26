@@ -51,7 +51,7 @@ statements into independently sorted groups.
 npm install -D @bravobit/eslint-plugin-waterfall
 ```
 
-Requires ESLint `^9.15.0 || ^10.0.0` (flat config) and Node 20.19+, 22.13+ or 24+.
+Requires ESLint `^9.15.0 || ^10.0.0` (flat config) and Node 24.11+ or 26+.
 
 ## Usage
 
@@ -81,6 +81,16 @@ export default [
     language: 'waterfall/css',
     rules: { 'waterfall/sort-declarations': 'warn' },
   },
+  {
+    files: ['**/*.html'],
+    ignores: ['**/index.html'],
+    plugins: { waterfall },
+    languageOptions: { parser: templateParser }, // @angular-eslint/template-parser
+    rules: {
+      'waterfall/template-attribute-order': 'warn',
+      'waterfall/template-format': 'warn',
+    },
+  },
 ];
 ```
 
@@ -90,6 +100,8 @@ export default [
 | --- | --- |
 | [`waterfall/sort-imports`](docs/rules/sort-imports.md) | Sort top-level imports by line length, longest first. |
 | [`waterfall/sort-declarations`](docs/rules/sort-declarations.md) | Sort CSS/SCSS declarations by line length, shortest first. |
+| [`waterfall/template-format`](docs/rules/template-format.md) | Format Angular templates: indentation, attribute layout, line breaks, empty elements. |
+| [`waterfall/template-attribute-order`](docs/rules/template-attribute-order.md) | Order the attributes in Angular templates by kind; within a kind the order stays. |
 
 ## Options
 

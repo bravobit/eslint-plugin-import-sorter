@@ -1,7 +1,7 @@
 {
   "name": "@bravobit/eslint-plugin-waterfall",
-  "version": "2.0.2",
-  "description": "ESLint plugin that sorts imports and CSS/SCSS declarations by line length, longest first \u2014 the waterfall.",
+  "version": "3.0.0",
+  "description": "ESLint plugin that sorts imports and CSS/SCSS declarations by line length — the waterfall — and formats Angular templates.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -9,7 +9,7 @@
     "url": "git+https://github.com/bravobit/eslint-plugin-waterfall.git"
   },
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": "^24.11.0 || >=26.0.0"
   },
   "exports": {
     ".": {
@@ -42,27 +42,34 @@
     "attw": "attw --pack .",
     "prepublishOnly": "npm run typecheck && npm run lint && npm test && npm run build && npm run publint && npm run attw"
   },
+  "dependencies": {
+    "@angular-eslint/bundled-angular-compiler": "^22.8.0"
+  },
   "peerDependencies": {
     "eslint": "^9.15.0 || ^10.0.0"
   },
   "devDependencies": {
+    "@angular-eslint/template-parser": "^22.8.0",
+    "@angular/compiler": "^22.3.0",
     "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/core": "^1.2.1",
-    "@types/estree": "^1.0.6",
-    "@types/node": "^24.0.0",
-    "@typescript-eslint/parser": "^8.67.0",
-    "@vitest/coverage-v8": "^4.1.11",
-    "eslint": "^10.8.1",
-    "eslint-vitest-rule-tester": "^3.1.0",
+    "@types/estree": "^1.0.11",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.15.0",
+    "eslint-vitest-rule-tester": "^3.2.0",
     "espree": "^11.2.0",
-    "fast-check": "^4.9.0",
-    "jiti": "^2.0.0",
-    "publint": "^0.3.24",
-    "tsdown": "^0.22.14",
+    "fast-check": "^4.11.0",
+    "html-element-attributes": "^3.5.0",
+    "jiti": "^2.7.0",
+    "publint": "^0.3.25",
+    "svg-element-attributes": "^2.2.0",
+    "tsdown": "^0.23.7",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.67.0",
+    "typescript-eslint": "^8.74.0",
     "unrun": "^0.3.1",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"
@@ -76,6 +83,9 @@
     "scss",
     "sort",
     "line-length",
-    "waterfall"
+    "waterfall",
+    "angular",
+    "template",
+    "html"
   ]
 }

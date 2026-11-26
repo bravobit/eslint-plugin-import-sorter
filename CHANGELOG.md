@@ -1,5 +1,25 @@
 # @bravobit/eslint-plugin-waterfall
 
+## 3.0.0
+
+### Major Changes
+
+- Requires Node `^24.11.0 || >=26.0.0`; Node 20 (end of life) and 22 are
+  no longer supported.
+
+### Minor Changes
+
+- New `template-format`: formats Angular templates — 4-space indentation for
+  elements and control flow blocks, the first attribute on the line of the tag
+  and the others aligned under it, line breaks around block-level content,
+  self-closing components, void elements without `/`, `{{ x }}` spacing.
+  Text never moves where a line break would show as a space.
+- New `template-attribute-order`: `*structural`, `[(two-way)]`, `[input]`,
+  `(output)`, Angular attributes, HTML attributes, `#ref`; within each group
+  the order of the author stays.
+- Both use the Angular compiler's HTML parser and run with
+  `@angular-eslint/template-parser` as the ESLint parser.
+
 ## 2.0.2
 
 ### Patch Changes

@@ -1,0 +1,215 @@
+<!-- 1. One attribute, short text -->
+<span class="layout-container-tag">{{ item?.name | bbLocalize }}</span>
+<p class="hint">
+    {{ 'common.hint' | bbLocalize }}
+</p>
+
+<!-- 2. Many attributes of every kind: plain, [input], (output), [class.x], [attr.x], directive without value, #ref -->
+<button [disabled]="saving$ | async"
+        [class.active]="editing"
+        [attr.aria-label]="'common.edit' | bbLocalize"
+        (click)="toggleEditing?.emit(data?.submission)"
+        bb-button
+        type="button"
+        class="secondary b-icon-button prefixed"
+        #editButton>
+    Edit
+</button>
+
+<!-- 3. Void and self-closing elements -->
+<img [src]="data?.platform?.logo_url || 'images/logo/logo-dark-vertical.svg'"
+     [alt]="data?.platform?.name"
+     class="layout-container-logo"
+     height="84">
+<input [placeholder]="'common.name' | bbLocalize"
+       formControlName="name"
+       type="text"
+       class="b-input">
+<bb-icon src="material:close"
+         size="1.5"/>
+<app-layout-footer [socials]="socials"/>
+<br>
+<hr>
+
+<!-- 4. @if / @else if / @else, also nested -->
+@if (editing$ | async) {
+    <bb-icon src="material:close"/>
+    <span>{{ 'submissions.submissions_stop_editing' | bbLocalize }}</span>
+} @else if (canEdit) {
+    <bb-icon src="material:edit"/>
+} @else {
+    @if (user?.role === 'admin') {
+        <span>{{ 'common.admin' | bbLocalize }}</span>
+    }
+}
+
+<!-- 5. @if with "as", and a block with a single short child -->
+@if (error$ | async; as errorMessage) {
+    <p>{{ errorMessage | bbLocalize }}</p>
+}
+
+<!-- 6. @for with track, @empty, $index / $last -->
+<ul class="list">
+    @for (item of items; track item.id; let i = $index, last = $last) {
+        <li [class.last]="last"
+            (click)="select(item)">
+            {{ i + 1 }}. {{ item.name }}
+        </li>
+    } @empty {
+        <li class="empty">{{ 'common.no_results' | bbLocalize }}</li>
+    }
+</ul>
+
+<!-- 7. @switch -->
+@switch (status) {
+    @case ('open') {
+        <span class="badge open">Open</span>
+    }
+    @case ('closed') {
+        <span class="badge closed">Closed</span>
+    }
+    @default {
+        <span class="badge">-</span>
+    }
+}
+
+<!-- 8. @defer with @placeholder and @loading -->
+@defer (on viewport) {
+    <app-structure-chart [data]="chart"/>
+} @placeholder {
+    <div class="placeholder"></div>
+} @loading (minimum 200ms) {
+    <bb-spinner/>
+}
+
+<!-- 9. @let -->
+@let user = user$ | async;
+@let fullName = user?.first_name + ' ' + user?.last_name;
+<h2>{{ fullName }}</h2>
+
+<!-- 10. Long interpolation with pipes and arguments -->
+<span class="date">{{ (submission$ | async)?.created_at | date: 'dd-MM-yyyy HH:mm' : undefined : localize.current.id }} - {{ 'submissions.created_by' | bbLocalize: {name: (submission$ | async)?.created_by?.name} }}</span>
+
+<!-- 11. Running text with inline elements -->
+<p class="auth-disclaimer">
+    By signing in you agree to the <a [href]="companyTermsUrl"
+                                      target="_blank"
+                                      rel="noopener"
+                                      class="b-link primary">terms and conditions</a> and the <strong>privacy statement</strong> of {{ companyName }}. Questions? <a routerLink="/contact">Contact us</a>.
+</p>
+
+<!-- 12. Long attribute values: arrays, objects, long expressions -->
+<a [routerLink]="['/platforms', data?.platform?.id, 'objects', data?.object?.id, 'persons', data?.person?.id]"
+   [queryParams]="{tab: 'documents', page: currentPage + 1, filter: activeFilter?.key ?? null}"
+   (click)="analytics.track('open_person', {id: data?.person?.id, source: 'layout'}); close.emit()"
+   queryParamsHandling="merge"
+   class="b-link">Open</a>
+<div [style.--layout-container-paging]="state?.direction === 'back' ? -1 : 1"
+     [ngClass]="{'is-open': opened, 'is-disabled': disabled && !forceEnabled, 'has-children': item?.children?.length > 1}"></div>
+
+<!-- 13. ng-container, ng-template, structural directives that stay (*bbLocalizeTemplate, *ngTemplateOutlet) -->
+<ng-container *ngTemplateOutlet="item?.template; context: {$implicit: item, index: i}"></ng-container>
+<ng-template #emptyState>
+    <p class="empty">{{ 'common.empty' | bbLocalize }}</p>
+</ng-template>
+<p [bb-localize-string]="'auth.disclaimer' | bbLocalize">
+    <a *bbLocalizeTemplate="'link'"
+       [href]="companyTermsUrl"
+       target="_blank"
+       rel="noopener"
+       class="b-link primary">{{ 'auth.disclaimer_terms' | bbLocalize }}</a>
+</p>
+
+<!-- 14. Empty elements, and elements with only whitespace -->
+<div class="spacer"></div>
+<div class="divider"></div>
+<td></td>
+
+<!-- 15. Siblings: when a blank line between them? -->
+<header class="page-header">
+    <h1>{{ title }}</h1>
+    <p>{{ subtitle }}</p>
+</header>
+<section class="page-body">
+    <app-filters (changed)="filter($event)"/>
+    <app-results [results]="results$ | async"/>
+    @if (total > pageSize) {
+        <app-pagination [(page)]="page"
+                        [total]="total"/>
+    }
+</section>
+<footer class="page-footer">
+    <app-layout-footer [socials]="socials"/>
+</footer>
+
+<!-- 16. Form with bb-form-control, labels, inputs, validation messages -->
+<form [formGroup]="form"
+      (ngSubmit)="submit()"
+      class="auth-form"
+      novalidate>
+    <bb-form-control grouped>
+        <label for="email">{{ 'auth.email' | bbLocalize }}</label>
+        <input [class.invalid]="form.controls.email.invalid && form.controls.email.touched"
+               formControlName="email"
+               id="email"
+               type="email"
+               autocomplete="username"
+               class="b-input"
+               required>
+        @if (form.controls.email.errors?.required && form.controls.email.touched) {
+            <small class="error">{{ 'auth.email_required' | bbLocalize }}</small>
+        }
+    </bb-form-control>
+    <button [disabled]="form.invalid || (loading$ | async)"
+            bb-button
+            type="submit"
+            class="primary">
+        {{ 'auth.login' | bbLocalize }}
+    </button>
+</form>
+
+<!-- 17. Table -->
+<table class="b-table">
+    <thead>
+        <tr>
+            <th>{{ 'common.name' | bbLocalize }}</th>
+            <th class="right">{{ 'common.amount' | bbLocalize }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (row of rows; track row.id) {
+            <tr (click)="open(row)">
+                <td>{{ row.name }}</td>
+                <td class="right">{{ row.amount | currency: 'EUR' }}</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- 18. Comments -->
+<div class="layout">
+    <!-- The menu is only shown on desktop. -->
+    <nav class="menu"></nav>
+    <!--
+        A longer comment
+        over several lines.
+    -->
+    <main class="content"></main>
+</div>
+
+<!-- 19. Whitespace-sensitive: pre and textarea (content must stay as it is) -->
+<pre class="code">line 1
+    line 2 (indented on purpose)</pre>
+<textarea formControlName="note"
+          rows="4"></textarea>
+
+<!-- 20. Inline SVG -->
+<svg width="24"
+     height="24"
+     viewBox="0 0 24 24"
+     aria-hidden="true">
+    <path d="M12 2L2 7l10 5 10-5-10-5z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"/>
+</svg>
